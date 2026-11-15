@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import {
+  getDashboardStats,
   getHierarchyStats,
   getRecencyByThana,
   getThanaHierarchyStats,
+  type DashboardStats,
   type HierarchyStats,
   type HierarchyThanaStats,
   type RecencyByThanaRow,
@@ -37,8 +39,9 @@ export default function RegionTab({ params, update }: RegionTabProps) {
   const [hierarchy, setHierarchy] = useState<HierarchyStats | null>(null);
   const [officers, setOfficers] = useState<HierarchyStats | null>(null);
   const [recency, setRecency] = useState<RecencyByThanaRow[] | null>(null);
+  // The register's own total, to say out loud how many cadres no thana row can hold.
+  const [register, setRegister] = useState<DashboardStats | null>(null);
   const [thanaError, setThanaError] = useState(false);
-  const [hierarchyError, setHierarchyError] = useState(false);
   const [officerError, setOfficerError] = useState(false);
   const [recencyError, setRecencyError] = useState(false);
 
@@ -46,9 +49,10 @@ export default function RegionTab({ params, update }: RegionTabProps) {
     getThanaHierarchyStats()
       .then(setThanas)
       .catch(() => setThanaError(true));
+    // Only feeds the footnote below; if it fails the footnote is simply absent.
     getHierarchyStats()
       .then(setHierarchy)
-      .catch(() => setHierarchyError(true));
+      .catch(() => undefined);
     // Officer-level rows: HQ's default response is one row per SDOP, so ask for officers.
     getHierarchyStats("officer")
       .then(setOfficers)
@@ -56,6 +60,9 @@ export default function RegionTab({ params, update }: RegionTabProps) {
     getRecencyByThana()
       .then((r) => setRecency(r.rows))
       .catch(() => setRecencyError(true));
+    getDashboardStats()
+      .then(setRegister)
+      .catch(() => undefined);
   }, []);
 
   const subDivision = params.get("sd") ?? "";
@@ -73,21 +80,6 @@ export default function RegionTab({ params, update }: RegionTabProps) {
     })),
     order,
   );
-
-  // An SDOP (admin) caller gets their own officers back; HQ gets one row per SDOP.
-  const officerLevel = hierarchy?.level === "officers";
-  const ownerRows = (hierarchy?.rows ?? []).filter((r) => officerLevel || !subDivision || r.subDivision === subDivision);
-  const ownerRanked = rank(
-    ownerRows.map((r) => ({
-      key: String(r.id),
-      label: r.name,
-      caption: (r.thana ?? r.subDivision) ?? undefined,
-      pct: r.assignedCadres === 0 ? null : r.reportingCompletion,
-      detail: `${r.currentCadres} / ${r.assignedCadres} कैडर`,
-    })),
-    order,
-  );
-  const ownerHeading = officerLevel ? "अधिकारी" : "SDOP";
 
   // Officer scatter. An officer's row carries its own thana, not a sub-division, so the
   // sub-division filter goes through the thana list the tiles already use. An officer with
@@ -108,6 +100,10 @@ export default function RegionTab({ params, update }: RegionTabProps) {
       if (a.total === 0 || b.total === 0) return a.total === 0 ? (b.total === 0 ? 0 : 1) : -1;
       return order === "worst" ? risk(b) - risk(a) || b.total - a.total : risk(a) - risk(b) || b.total - a.total;
     });
+
+  // Cadres on a thana outside the 22 stations are in the register's total but in no thana row,
+  // so every thana chart below silently covers fewer cadres than the headline number. Say so.
+  const offList = register !== null && thanas !== null ? register.totalCadres - thanas.totalAssigned : 0;
 
   const loadingOrError = (error: boolean) => (
     <p className="t-caption" style={{ color: error ? "var(--rose)" : undefined }}>
@@ -143,6 +139,12 @@ export default function RegionTab({ params, update }: RegionTabProps) {
         <span className="t-caption">वर्तमान स्थिति — तारीख फ़िल्टर लागू नहीं</span>
       </div>
 
+      {offList > 0 && (
+        <p className="t-caption" style={{ color: "var(--rose)" }}>
+          {offList} कैडर ऐसे थाने के हैं जो 22 थानों की सूची में नहीं — वे कुल कैडर में गिने गए हैं, पर नीचे के थाना-वार चार्ट में शामिल नहीं। इनका थाना सुधारना ज़रूरी है।
+        </p>
+      )}
+
       <div className="dash-card">
         <h3 className="t-h4">थाना-वार पूर्णता (सब-डिवीज़न के अनुसार)</h3>
         <p className="t-caption" style={{ marginTop: 2, marginBottom: "var(--space-5)" }}>
@@ -156,13 +158,6 @@ export default function RegionTab({ params, update }: RegionTabProps) {
         sub="थाने के वे कैडर जिन पर अब तक कम से कम एक रिपोर्ट दर्ज हुई — समय-सीमा नहीं (कवरेज)"
         chart={thanas ? <RankedBars rows={thanaRanked} ariaLabel="थाना-वार पूर्णता दर" /> : loadingOrError(thanaError)}
         table={<ChartTable caption="थाना-वार पूर्णता दर" headers={["थाना", "सब-डिवीज़न", "रिपोर्ट हो चुके", "कुल कैडर", "पूर्णता %"]} rows={thanaRows.map((r) => [r.thana, r.subDivision ?? "—", r.currentCadres, r.assignedCadres, r.reportingCompletion])} />}
-      />
-
-      <ChartCard
-        title={`${ownerHeading} पूर्णता दर`}
-        sub="नियत कैडरों में से जिनकी रिपोर्ट पिछले 30 दिन में दर्ज हुई (ताज़ा रिपोर्टिंग)"
-        chart={hierarchy ? <RankedBars rows={ownerRanked} ariaLabel={`${ownerHeading}-वार पूर्णता दर`} /> : loadingOrError(hierarchyError)}
-        table={<ChartTable caption={`${ownerHeading}-वार पूर्णता दर`} headers={[ownerHeading, "थाना / सब-डिवीज़न", "ताज़ा रिपोर्ट", "नियत कैडर", "पूर्णता %"]} rows={ownerRows.map((r) => [r.name, (r.thana ?? r.subDivision) ?? "—", r.currentCadres, r.assignedCadres, r.reportingCompletion])} />}
       />
 
       <ChartCard

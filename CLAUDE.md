@@ -36,7 +36,14 @@ and `?by=officer`, plus `/stats/recency-by-thana`), कैडर प्रोफ
 grade, fill rates), समर्पण रुझान (`/stats/surrenders`: by surrender year + reporting cohort), जेल/जमानत
 (person counts by case stage / UAPA / जनहानि / FIR — exact server `total`s from one-row `GET /cadres` pages
 with the case filters, no backend change) and कार्यप्रवाह (status mix + HQ-ready vs SDOP-waiting split for the
-four approval queues — `total`s from each queue's own list endpoint via `countApprovalQueue`).
+four approval queues — `total`s from each queue's own list endpoint via `countApprovalQueue`, plus the
+"SDOP-वार लंबित अनुरोध" chart from `GET /stats/pending-approvals`: each pending request is on exactly one rung —
+an SDOP's (bucketed by the sub-division owning the cadre's thana), HQ's, or nobody's (thana outside the 22) — with
+the oldest wait per SDOP, so HQ knows whom to call to a meeting. Its buckets must sum to the four queues' pending
+totals; `Category-Migration/stats-audit.mjs` checks that). The per-SDOP/per-officer "पूर्णता दर" ranked card was
+removed deliberately (its flat 30-day figure disagreed with the category-tier recency shown beside it); the officer
+scatter remains. Cadres on a thana outside the 22 are in the headline total but in no thana chart — the region tab
+says how many rather than dropping them silently.
 Charts are hand-rolled SVG/CSS in `components/stats/` (no charting library — the stack rule below
 stands); series colours are the `--chart-cat-*` tokens in `globals.css`, palette-validated. Every chart
 ships a table twin, a tooltip that never gates a value, and states its definition (thana completion is

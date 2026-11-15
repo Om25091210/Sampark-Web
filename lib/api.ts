@@ -1069,6 +1069,36 @@ export async function countApprovalQueue(
   return page.total;
 }
 
+// Where the pending backlog is stuck (admin+). Each pending request is on exactly one rung: an
+// SDOP's (`rows`, by sub-division), HQ's (`hq`), or nobody's (`unmapped`: the cadre's thana is
+// not one of the 22 stations). The three sum to `totals.pending`, which equals the four queues'
+// own `status=pending` totals. `oldestSubmittedAt` is an ISO instant, null for an empty bucket.
+export interface PendingBucket {
+  changes: number;
+  create: number;
+  proformaA: number;
+  proformaB: number;
+  total: number;
+  oldestSubmittedAt: string | null;
+}
+
+export interface PendingApprovalRow extends PendingBucket {
+  subDivision: string;
+  /** Active admins posted to the sub-division; empty means nobody can sign its backlog. */
+  admins: { id: number; name: string }[];
+}
+
+export interface PendingApprovalsStats {
+  rows: PendingApprovalRow[];
+  unmapped: PendingBucket;
+  hq: PendingBucket;
+  totals: { pending: number; atSdop: number; atHq: number };
+}
+
+export async function getPendingApprovals(): Promise<PendingApprovalsStats> {
+  return apiFetch<PendingApprovalsStats>("/stats/pending-approvals");
+}
+
 // ─── Config (Phase 6 — Configuration page, super_admin only, ADR-059) ───────────
 
 export interface WireConfig {

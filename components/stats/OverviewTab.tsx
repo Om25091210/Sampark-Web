@@ -81,6 +81,11 @@ export default function OverviewTab() {
         ))}
       </div>
 
+      <p className="t-caption">
+        &ldquo;लंबित रिपोर्टिंग&rdquo; = पिछले 30 दिन में कोई रिपोर्ट नहीं (सभी कैडर)। &ldquo;समग्र रिपोर्टिंग पूर्णता&rdquo; = वही 30 दिन की कसौटी, पर केवल उन कैडरों पर जिन्हें कोई अधिकारी नियत है।
+        नीचे की &ldquo;रिपोर्टिंग की स्थिति&rdquo; श्रेणी के अनुसार अलग अवधि (A=30, B=60, C=90 दिन) लेती है, इसलिए इन संख्याओं का सीधा मिलान नहीं होता।
+      </p>
+
       <div className="profile-grid">
         <div className="dash-card">
           <h3 className="t-h4">रजिस्टर की संरचना</h3>
