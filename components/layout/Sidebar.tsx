@@ -15,6 +15,7 @@ import {
   Bell,
   LogOut,
   ClipboardCheck,
+  ClipboardList,
 } from "lucide-react";
 import { logout, getRole } from "@/lib/api";
 
@@ -25,6 +26,7 @@ const BASE_NAV_ITEMS = [
   { href: "/approvals", label: "स्वीकृति अनुरोध", badge: null, icon: <ClipboardCheck {...ICON_PROPS} /> },
   { href: "/records", label: "रिपोर्टिंग रिकॉर्ड", badge: "12", icon: <FileText {...ICON_PROPS} /> },
   { href: "/stats", label: "आंकड़े और विश्लेषण", badge: null, icon: <BarChart3 {...ICON_PROPS} /> },
+  { href: "/proforma-b", label: "B प्रोफ़ार्मा", badge: null, icon: <ClipboardList {...ICON_PROPS} /> },
   { href: "/profile", label: "प्रोफाइल", badge: null, icon: <User {...ICON_PROPS} /> },
   { href: "/officers", label: "अधिकारी सूची", badge: null, icon: <Users {...ICON_PROPS} /> },
 ];

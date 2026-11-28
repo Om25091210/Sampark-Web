@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, X, ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { Check, X, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import {
@@ -225,13 +226,33 @@ export default function ApprovalItemCard({ item, onChanged, selected, onToggleSe
             ⚠ संभावित डुप्लिकेट मिला
           </p>
           {item.data.duplicateWarning.cadres.map((c) => (
-            <p key={`c${c.id}`} style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-              मौजूदा कैडर: {c.name} {c.serialNumber ? `(${c.serialNumber})` : ""} — {c.thana}
-            </p>
+            <div
+              key={`c${c.id}`}
+              style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)", padding: "4px 0", fontSize: "0.75rem", color: "var(--text-secondary)" }}
+            >
+              <span>
+                मौजूदा कैडर: <strong>{c.name}</strong> {c.serialNumber ? `(${c.serialNumber})` : ""} — {c.thana}
+                {c.fatherName ? ` — पिता: ${c.fatherName}` : ""}
+              </span>
+              {c.matchedFather && <Badge tone="pending">पिता का नाम मेल खाता है</Badge>}
+              {c.samePhone && <Badge tone="pending">मोबाइल नंबर वही है</Badge>}
+              {/* The existing record opens in a new tab so the approval screen keeps its place. */}
+              <Link
+                href={`/records/${c.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--brand-strong)", fontWeight: 600 }}
+              >
+                पूरा रिकॉर्ड देखें <ExternalLink size={12} strokeWidth={2} />
+              </Link>
+            </div>
           ))}
           {item.data.duplicateWarning.createRequests.map((r) => (
-            <p key={`r${r.id}`} style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-              अन्य लंबित अनुरोध: {r.name} — {r.submittedBy} द्वारा
+            <p key={`r${r.id}`} style={{ fontSize: "0.75rem", color: "var(--text-secondary)", padding: "4px 0" }}>
+              अन्य लंबित अनुरोध: <strong>{r.name}</strong>
+              {r.fatherName ? ` — पिता: ${r.fatherName}` : ""}
+              {r.phone ? ` — मोबाइल: ${r.phone}` : ""} — {r.submittedBy} द्वारा
+              <span style={{ color: "var(--text-tertiary)" }}> (अनुरोध #{r.id} — अनुरोध सूची में खोजें)</span>
             </p>
           ))}
         </div>

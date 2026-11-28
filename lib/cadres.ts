@@ -98,9 +98,9 @@ export const HARDCOPY_DOCS: {
 // ADR-040. The 7 districts of the Bastar region.
 export const DISTRICTS = ["बीजापुर", "नारायणपुर", "दंतेवाड़ा", "सुकमा", "बस्तर", "कांकेर", "कोंडागांव"];
 
-// The 9 official SDOP sub-divisions of SP Bijapur.
+// The 7 official SDOP sub-divisions of SP Bijapur.
 export const SUB_DIVISIONS = [
-  "बीजापुर", "भोपालपटनम", "कुटरू", "फरसेगढ़", "भैरमगढ़", "आवापल्ली", "पामेड़", "बासागुड़ा", "गंगालूर",
+  "बीजापुर", "भोपालपटनम", "कुटरू", "फरसेगढ़", "भैरमगढ़", "आवापल्ली", "गंगालूर",
 ];
 
 // ADR-046 §2 / ADR-053. The edit form's wording for this select — deliberately

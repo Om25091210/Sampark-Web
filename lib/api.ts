@@ -980,8 +980,24 @@ export interface WireCadreDraft {
 }
 
 export interface WireDuplicateWarning {
-  cadres: { id: number; name: string; serialNumber: string | null; thana: string }[];
-  createRequests: { id: number; name: string; submittedBy: string }[];
+  cadres: {
+    id: number;
+    name: string;
+    serialNumber: string | null;
+    thana: string;
+    // Added so an approver can verify the match; optional because an older backend omits them.
+    fatherName?: string | null;
+    designation?: string | null;
+    matchedFather?: boolean;
+    samePhone?: boolean;
+  }[];
+  createRequests: {
+    id: number;
+    name: string;
+    submittedBy: string;
+    fatherName?: string | null;
+    phone?: string | null;
+  }[];
 }
 
 export interface WireCadreCreateRequest {
@@ -1097,6 +1113,43 @@ export interface PendingApprovalsStats {
 
 export async function getPendingApprovals(): Promise<PendingApprovalsStats> {
   return apiFetch<PendingApprovalsStats>("/stats/pending-approvals");
+}
+
+// ─── B Proforma coverage (GET /stats/proforma-b, admin+) ────────────────────────
+// Home-district surrendered register ONLY ("आत्मसमर्पित माओवादी ( जिला बीजापुर )"). Per cadre,
+// the NEWEST filing decides the bucket: eligible = filedCurrent + overdue + neverFiled.
+
+export interface ProformaBCounts {
+  eligible: number;
+  filedCurrent: number;
+  overdue: number;
+  neverFiled: number;
+  /** Cadres with a B request awaiting a decision. Overlaps the three buckets; not a part of them. */
+  pendingApproval: number;
+  filings: number;
+}
+
+export interface ProformaBSubDivisionRow extends ProformaBCounts {
+  subDivision: string;
+}
+
+export interface ProformaBThanaRow extends ProformaBCounts {
+  thana: string;
+  subDivision: string | null;
+}
+
+export interface ProformaBStats {
+  /** "Every two months", in days — the server's single definition. */
+  periodDays: number;
+  totals: ProformaBCounts;
+  subDivisions: ProformaBSubDivisionRow[];
+  thanas: ProformaBThanaRow[];
+  outsideStations: number;
+  monthly: { month: string; filings: number }[];
+}
+
+export async function getProformaBStats(): Promise<ProformaBStats> {
+  return apiFetch<ProformaBStats>("/stats/proforma-b");
 }
 
 // ─── Config (Phase 6 — Configuration page, super_admin only, ADR-059) ───────────
